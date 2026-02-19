@@ -12,7 +12,6 @@ class view_tictactoe_tictactoe extends game_view
 
     public function build_page(array $viewArgs): void
     {
-        $this->tpl['YOUR_TURN_LABEL'] = self::_('Your turn');
-        $this->tpl['BOARD_LABEL']     = self::_('Board');
+        // No server-side template variables needed — board is built entirely by JS
     }
 }

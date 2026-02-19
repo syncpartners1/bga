@@ -61,7 +61,19 @@ define([
             dojo.query('.ttt_cell_clickable').removeClass('ttt_cell_clickable');
         },
 
-        onUpdateActionButtons: function (stateName, args) {},
+        onUpdateActionButtons: function (stateName) {
+            if (stateName === 'playerTurn' && this.isCurrentPlayerActive()) {
+                this.addActionButton(
+                    'btn_place_mark',
+                    _('Place ${symbol}').replace('${symbol}', this.mySymbol || 'mark'),
+                    function () {
+                        // Scroll/focus the board; the real action is the cell click
+                        var board = dojo.byId('ttt_board');
+                        if (board) { board.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                    }
+                );
+            }
+        },
 
         // =====================================================================
         // Player actions
