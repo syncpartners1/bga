@@ -1,0 +1,76 @@
+/* =====================================================================
+   Tic-Tac-Toe — BGA stylesheet
+   ===================================================================== */
+
+/* --- Board grid ---------------------------------------------------- */
+#ttt_board {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-template-rows:    repeat(3, 120px);
+    gap: 0;
+    width: 360px;
+    margin: 20px auto;
+    border: 4px solid #333;
+}
+
+/* --- Individual cells --------------------------------------------- */
+.ttt_cell {
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    font-weight: bold;
+    font-family: 'Georgia', serif;
+    cursor: default;
+    border: 2px solid #555;
+    box-sizing: border-box;
+    user-select: none;
+    transition: background-color 0.15s ease;
+}
+
+/* --- Clickable (empty, your turn) --------------------------------- */
+.ttt_cell_clickable {
+    cursor: pointer;
+    background-color: #f0f8e8;
+}
+
+.ttt_cell_clickable:hover {
+    background-color: #d4edbb;
+}
+
+/* --- X mark ------------------------------------------------------- */
+.ttt_cell_x {
+    color: #c0392b;
+}
+
+/* --- O mark ------------------------------------------------------- */
+.ttt_cell_o {
+    color: #2980b9;
+}
+
+/* --- Occupied cells (no hover effect) ----------------------------- */
+.ttt_cell_taken {
+    cursor: default;
+    background-color: #fff;
+}
+
+/* --- Winning line highlight --------------------------------------- */
+.ttt_cell_win {
+    background-color: #fffde7;
+    box-shadow: inset 0 0 0 4px #f1c40f;
+}
+
+/* --- Draw state (whole board dims) -------------------------------- */
+.ttt_draw .ttt_cell {
+    opacity: 0.6;
+}
+
+/* --- Wrap / centering -------------------------------------------- */
+#tictactoe_wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+}

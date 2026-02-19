@@ -70,6 +70,13 @@ class Table
 
     // ── State labels ─────────────────────────────────────────────────────────
     public function initGameStateLabels(array $labels): void {}
+    /** @return mixed */
+    public function getGameStateValue(string $label) { return 0; }
+    public function setGameStateValue(string $label, int $value): void {}
+
+    // ── Game end (provided by framework, override to customise) ───────────────
+    public function stGameEnd(): void {}
+    public function argGameEnd(): array { return []; }
 
     // ── Upgrade ───────────────────────────────────────────────────────────────
     public function applyDbUpgradeToAllDB(string $sql): void {}

@@ -16,11 +16,16 @@ require_once(APP_GAMEMODULE_PATH . 'module/table/table.game.php');
 
 class tictactoe extends Table
 {
+    // Game state label index — stores the player_id of whoever went first
+    private const LABEL_FIRST_PLAYER = 10;
+
     public function __construct()
     {
         parent::__construct();
         include('material.inc.php');
-        $this->initGameStateLabels([]);
+        $this->initGameStateLabels([
+            'first_player_id' => self::LABEL_FIRST_PLAYER,
+        ]);
     }
 
     protected function getGameName(): string
@@ -47,8 +52,10 @@ class tictactoe extends Table
             $this->DbQuery("UPDATE player SET player_score = 0 WHERE player_id = $pid");
         }
 
-        // Randomly pick who goes first
+        // Randomly pick who goes first and record them as the X player
         $this->activeNextPlayer();
+        $firstPlayerId = (int)$this->getActivePlayerId();
+        $this->setGameStateValue('first_player_id', $firstPlayerId);
     }
 
     protected function getAllDatas(): array
@@ -67,7 +74,7 @@ class tictactoe extends Table
         }
         $result['board'] = $board;
 
-        // Which symbol does the current player use? (first player = X, second = O)
+        // X goes to whoever was chosen first; O goes to the other player
         $result['player_symbols'] = $this->getPlayerSymbols();
 
         return $result;
@@ -86,18 +93,53 @@ class tictactoe extends Table
     // =========================================================================
 
     /**
-     * Returns ['player_id' => 'X'|'O'] for both players.
-     * The player who acts in state 1 (first to move) is always X.
+     * Returns [player_id => 'X'|'O'] for both players.
+     * The first player chosen by setupNewGame is always X.
      */
     private function getPlayerSymbols(): array
     {
+        $firstId = (int)$this->getGameStateValue('first_player_id');
         $players = $this->loadPlayersBasicInfos();
-        $ids = array_keys($players);
-        sort($ids);
-        return [
-            $ids[0] => 'X',
-            $ids[1] => 'O',
-        ];
+        $symbols = [];
+        foreach (array_keys($players) as $id) {
+            $symbols[$id] = ((int)$id === $firstId) ? 'X' : 'O';
+        }
+        return $symbols;
+    }
+
+    /**
+     * Write a mark for $playerId into $cellId and fire all downstream
+     * effects (notifications, win detection, stat increment).
+     * Called by both actPlaceMark() and zombieTurn().
+     */
+    private function placeMark(int $cellId, int $playerId): void
+    {
+        $this->DbQuery("UPDATE cell SET player_id = $playerId WHERE cell_id = $cellId");
+
+        $symbols = $this->getPlayerSymbols();
+        $symbol  = $symbols[$playerId] ?? '?';
+
+        $this->notifyAllPlayers('markPlaced', clienttranslate('${player_name} places ${symbol} on cell ${cell_id}'), [
+            'player_id'   => $playerId,
+            'player_name' => $this->getActivePlayerName(),
+            'cell_id'     => $cellId,
+            'symbol'      => $symbol,
+        ]);
+
+        $winLine = $this->checkWinner($playerId);
+        if ($winLine !== null) {
+            $this->DbQuery("UPDATE player SET player_score = 1 WHERE player_id = $playerId");
+            $this->notifyAllPlayers('win', clienttranslate('${player_name} wins!'), [
+                'player_id'   => $playerId,
+                'player_name' => $this->getActivePlayerName(),
+                'win_line'    => $winLine,
+            ]);
+            $this->incStat(1, 'games_won', $playerId);
+            $this->gamestate->nextState('endGame');
+        } else {
+            $this->incStat(1, 'marks_placed', $playerId);
+            $this->gamestate->nextState('next');
+        }
     }
 
     /**
@@ -123,7 +165,7 @@ class tictactoe extends Table
     }
 
     /**
-     * Returns true when all 9 cells are filled (draw or just after a win).
+     * Returns true when all 9 cells are filled.
      */
     private function isBoardFull(): bool
     {
@@ -139,7 +181,6 @@ class tictactoe extends Table
 
     public function argPlayerTurn(): array
     {
-        // Return list of still-empty cell IDs so the client can enable only those
         $rows = $this->getObjectListFromDB(
             'SELECT cell_id FROM cell WHERE player_id IS NULL'
         );
@@ -160,7 +201,6 @@ class tictactoe extends Table
     public function stNextPlayer(): void
     {
         if ($this->isBoardFull()) {
-            // Draw — no score changes
             $this->notifyAllPlayers('draw', clienttranslate('The board is full — it\'s a draw!'), []);
             $this->gamestate->nextState('endGame');
         } else {
@@ -184,7 +224,6 @@ class tictactoe extends Table
 
         $playerId = (int)$this->getActivePlayerId();
 
-        // Verify the cell is empty
         $existing = $this->getUniqueValueFromDB(
             "SELECT player_id FROM cell WHERE cell_id = $cellId"
         );
@@ -192,34 +231,7 @@ class tictactoe extends Table
             throw new BgaUserException($this->_('That cell is already taken'));
         }
 
-        // Place the mark
-        $this->DbQuery("UPDATE cell SET player_id = $playerId WHERE cell_id = $cellId");
-
-        $symbols = $this->getPlayerSymbols();
-        $symbol  = $symbols[$playerId] ?? '?';
-
-        $this->notifyAllPlayers('markPlaced', clienttranslate('${player_name} places ${symbol} on cell ${cell_id}'), [
-            'player_id'   => $playerId,
-            'player_name' => $this->getActivePlayerName(),
-            'cell_id'     => $cellId,
-            'symbol'      => $symbol,
-        ]);
-
-        // Check for a win
-        $winLine = $this->checkWinner($playerId);
-        if ($winLine !== null) {
-            $this->DbQuery("UPDATE player SET player_score = 1 WHERE player_id = $playerId");
-            $this->notifyAllPlayers('win', clienttranslate('${player_name} wins!'), [
-                'player_id'   => $playerId,
-                'player_name' => $this->getActivePlayerName(),
-                'win_line'    => $winLine,
-            ]);
-            $this->incStat(1, 'games_won', $playerId);
-            $this->gamestate->nextState('endGame');
-        } else {
-            $this->incStat(1, 'marks_placed', $playerId);
-            $this->gamestate->nextState('next');
-        }
+        $this->placeMark($cellId, $playerId);
     }
 
     // =========================================================================
@@ -229,11 +241,11 @@ class tictactoe extends Table
     public function zombieTurn(array $state, int $activePlayer): void
     {
         if ($state['type'] === 'activeplayer') {
-            // Place in the first available empty cell
+            // Pick the first empty cell without going through checkAction
             $cellId = (int)$this->getUniqueValueFromDB(
                 'SELECT cell_id FROM cell WHERE player_id IS NULL ORDER BY cell_id LIMIT 1'
             );
-            $this->actPlaceMark($cellId);
+            $this->placeMark($cellId, $activePlayer);
         }
     }
 
