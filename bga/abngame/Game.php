@@ -67,6 +67,9 @@ class abngame extends Table
 
         $result = [];
 
+        // Static card type definitions (needed by JS setup)
+        $result['card_types'] = $this->card_types;
+
         // Players info
         $result['players'] = $this->getCollectionFromDB(
             'SELECT player_id, player_score, player_name, player_color FROM player'
