@@ -1,0 +1,21 @@
+{
+    "player": {
+        "cards_played": {
+            "id": 10,
+            "name": "t_cards_played",
+            "type": "int"
+        },
+        "turns_played": {
+            "id": 11,
+            "name": "t_turns_played",
+            "type": "int"
+        }
+    },
+    "table": {
+        "total_rounds": {
+            "id": 1,
+            "name": "t_total_rounds",
+            "type": "int"
+        }
+    }
+}

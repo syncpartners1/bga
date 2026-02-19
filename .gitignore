@@ -1,0 +1,24 @@
+# Credentials — never commit
+.env
+*.env
+.env.*
+
+# VSCode SFTP credentials (sftp.json may contain passwords)
+.vscode/sftp.json
+
+# Node / npm
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Build output (BGA TypeScript / SCSS)
+bga/**/*.js.map
+roblox/**/*.meta.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Roblox Studio auto-generated
+*.rbxlx
+*.rbxl

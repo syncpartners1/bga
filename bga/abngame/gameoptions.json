@@ -1,0 +1,11 @@
+{
+    "100": {
+        "name": "t_game_speed",
+        "values": {
+            "1": {"name": "t_normal", "tmdisplay": "t_normal"},
+            "2": {"name": "t_fast",   "tmdisplay": "t_fast"}
+        },
+        "default": 1,
+        "displaycondition": []
+    }
+}
