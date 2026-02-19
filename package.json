@@ -1,0 +1,14 @@
+{
+    "name": "abngames-bga",
+    "version": "1.0.0",
+    "description": "ABN Games — BGA game development",
+    "private": true,
+    "scripts": {
+        "lint": "eslint bga/**/*.js",
+        "lint:fix": "eslint bga/**/*.js --fix"
+    },
+    "devDependencies": {
+        "eslint": "^8.57.0",
+        "eslint-plugin-no-unsanitized": "^4.0.2"
+    }
+}

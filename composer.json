@@ -1,0 +1,14 @@
+{
+    "name": "abngames/bga",
+    "description": "ABN Games — BGA PHP linting and static analysis",
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.10",
+        "phpstan/phpstan": "^1.12"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

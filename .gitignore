@@ -10,6 +10,11 @@
 node_modules/
 npm-debug.log*
 yarn-error.log*
+package-lock.json
+
+# Composer / PHP
+vendor/
+composer.lock
 
 # Build output (BGA TypeScript / SCSS)
 bga/**/*.js.map

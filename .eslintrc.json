@@ -1,0 +1,27 @@
+{
+    "env": {
+        "browser": true,
+        "es6": true
+    },
+    "globals": {
+        "define": "readonly",
+        "dojo": "readonly",
+        "dijit": "readonly",
+        "ebg": "readonly",
+        "$": "readonly",
+        "g_gamethemeurl": "readonly",
+        "clienttranslate": "readonly",
+        "_": "readonly",
+        "bgaPerformAction": "readonly"
+    },
+    "rules": {
+        "no-console": "off",
+        "eqeqeq": "warn",
+        "no-unused-vars": "warn",
+        "no-undef": "error",
+        "semi": ["warn", "always"]
+    },
+    "parserOptions": {
+        "ecmaVersion": 2015
+    }
+}

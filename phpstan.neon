@@ -1,0 +1,16 @@
+parameters:
+    level: 3
+    paths:
+        - bga/
+    excludePaths:
+        - vendor/
+        # material.inc.php uses $this inside a class include — skip it
+        - '*/material.inc.php'
+    bootstrapFiles:
+        # BGA framework stubs so PHPStan can resolve Table, game_view, etc.
+        - bga-stubs.php
+    dynamicConstantNames:
+        - APP_GAMEMODULE_PATH
+    ignoreErrors:
+        # material.inc.php properties are dynamically loaded from files via include()
+        - '#Access to an undefined property (abngame|tictactoe)::\$(card_types|tile_types|winning_lines)#'

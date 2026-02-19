@@ -1,0 +1,15 @@
+{
+    "player": {
+        "marks_placed": {
+            "id": 10,
+            "name": "t_marks_placed",
+            "type": "int"
+        },
+        "games_won": {
+            "id": 11,
+            "name": "t_games_won",
+            "type": "int"
+        }
+    },
+    "table": {}
+}

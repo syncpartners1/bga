@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<ruleset name="BGA PHP Standards">
+    <description>PHP CodeSniffer rules for BGA game development</description>
+
+    <file>bga/</file>
+
+    <exclude-pattern>vendor/</exclude-pattern>
+    <!-- Only lint PHP files — JS uses ESLint -->
+    <arg name="extensions" value="php"/>
+    <arg name="extensions" value="inc.php"/>
+
+    <arg name="basepath" value="."/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="PSR2">
+        <!-- BGA framework requires lowercase class names (abngame, tictactoe) -->
+        <exclude name="PSR1.Classes.ClassDeclaration"/>
+        <exclude name="PSR2.Classes.PropertyDeclaration"/>
+        <!-- BGA game files combine require_once + class definition by convention -->
+        <exclude name="PSR1.Files.SideEffects"/>
+        <!-- BGA framework uses non-PascalCase class and method names by design -->
+        <exclude name="Squiz.Classes.ValidClassName"/>
+        <!-- BGA framework requires build_page() and other snake_case method names -->
+        <exclude name="PSR1.Methods.CamelCapsMethodName"/>
+    </rule>
+    <!-- Allow aligned define() constants in states.inc.php -->
+    <rule ref="Generic.Functions.FunctionCallArgumentSpacing.TooMuchSpaceAfterComma">
+        <exclude-pattern>states\.inc\.php$</exclude-pattern>
+    </rule>
+
+    <!-- Allow long lines in SQL strings -->
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="150"/>
+            <property name="absoluteLineLimit" value="200"/>
+        </properties>
+    </rule>
+</ruleset>
